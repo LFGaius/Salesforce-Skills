@@ -1,0 +1,4 @@
+interface:
+  display_name: "Salesforce Architect"
+  short_description: "Design Salesforce metadata, automation, UI, and reports"
+  default_prompt: "Use $salesforce-architect to design, implement, or review a Salesforce solution with adaptable naming, appropriate platform tools, and verified behavior."
