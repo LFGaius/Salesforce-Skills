@@ -23,23 +23,37 @@ Use project conventions when they are explicit. Otherwise start with:
 Use `without sharing` only when system-level record access is an explicit
 requirement. Document the reason close to the declaration.
 
-Sharing controls record access, not object- or field-level permissions.
+Sharing declarations govern record access. Object and field permissions
+depend on the database access mode and any explicit checks.
 
-## CRUD and field-level security
+## Database access, CRUD, and field-level security
 
-For user-facing Apex, choose and apply a deliberate object- and field-security
-strategy. Depending on the contract and project convention, this can include
-explicit user-mode database operations or `Security.stripInaccessible(...)`
-with access checks appropriate to the contract. Check the class's API version:
-database-operation defaults and supported security clauses can change by
-version. Do not prescribe `WITH SECURITY_ENFORCED` for new code; it is not
-supported at API 67.0 and later. See the
-[Summer '26 Apex changes](https://developer.salesforce.com/blogs/2026/06/the-salesforce-developers-guide-to-the-summer-26-release).
+Check the API version of the class or trigger that performs each operation.
+Database operations default to system mode through API 66.0 and user mode
+from 67.0. Triggers have an implicit `without sharing` context. A user-mode
+operation still enforces sharing, including inside a trigger.
 
-Do not silently omit CRUD/FLS handling in LWC, Experience Cloud, REST, or other
-user-boundary code unless the requirement explicitly calls for system-context
-behavior. Preserve intentional system-context behavior in triggers and
-automation rather than applying a user-context rule mechanically.
+Trace the path through handlers, services, and selectors. Set the access
+mode explicitly at each query and write where supported.
+
+| Required access | SOQL | DML | Supported Database methods |
+|---|---|---|---|
+| Enforce user sharing, CRUD and FLS | `WITH USER_MODE` | `update as user records;` | `AccessLevel.USER_MODE` |
+| System access for a documented operation | `WITH SYSTEM_MODE` | `update as system records;` | `AccessLevel.SYSTEM_MODE` |
+
+- In system mode the class's sharing context governs record access. Check
+  sharing separately when a process needs records outside the user's access.
+  Limit elevated operations to their intended callers and fields.
+- For user-facing code, use user mode or enforce the required checks explicitly.
+  Use `Security.stripInaccessible(...)` when the contract permits omitting
+  inaccessible fields. Handle any removed fields needed for the operation.
+- Before changing API versions, test with a restricted user through both
+  automation and any shared UI or API paths. Check required writes and denied
+  access. `WITH SECURITY_ENFORCED` no longer compiles at API 67.0 and later.
+
+See Salesforce's [database access modes](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-enforce-usermode.html),
+[sharing and trigger context](https://developer.salesforce.com/docs/platform/apex-dev/references/apex-dev/apex-classes-keywords-sharing.html),
+and [versioned security defaults](https://developer.salesforce.com/docs/platform/lwc/guide/apex-security).
 
 ## Bulk safety
 

@@ -48,10 +48,10 @@ to verify current capabilities and selection considerations.
   can still form a recursive chain with other automation.
 - Gather and transform collections, then query or persist in groups.
   Keep Get/Create/Update/Delete Records and external calls outside loops.
-- For record-triggered Flows, apply the per-object
-  [automation setting](automation-settings.md) before the business path.
-  Retrieve it once and branch immediately; do not place a custom metadata
-  reference in the Flow trigger's entry criteria formula.
+- For record-triggered Flows, check the [automation setting](automation-settings.md)
+  at the start of each independent path. Use Get Records by `Object_API_Name__c`
+  and a Decision. Continue when no record matches. Keep custom metadata out
+  of the trigger's entry criteria formula.
 - Retrieve only needed records and fields; handle no matches, multiple
   matches, nulls, duplicates, and empty collections deliberately.
 - Do not hard-code org-specific record IDs or assume natural query ordering.

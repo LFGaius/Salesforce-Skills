@@ -18,23 +18,28 @@ data services without Apex. Do not duplicate those rules in an Apex layer.
 | Selector | Reusable SOQL and query shapes |
 | DTO | Data contract across a boundary |
 
-Typical request flow:
+Each branch shows a possible dependency. Siblings share a parent and can
+be used independently or together.
+
+### Request from a UI, Flow, or external caller
 
 ```text
-LWC / Flow / REST / external caller
-  -> entry point
-    -> service
-      -> domain / selector / DTO
+Controller / Invocable Action / REST Resource
+└── Service
+    ├── Domain
+    ├── Selector
+    └── DTO
 ```
 
-Typical trigger flow:
+### Trigger
 
 ```text
 Trigger
-  -> trigger handler
-    -> domain
-    -> service
-      -> selector
+└── Trigger Handler
+    ├── Domain
+    └── Service
+        ├── Domain
+        └── Selector
 ```
 
 ## Responsibilities and boundaries
@@ -56,7 +61,9 @@ Trigger handlers route each trigger event, perform simple event filtering, and
 delegate to domains or services. Keep reusable queries, complex rules, DML
 orchestration, callouts, and duplicated service logic out of handlers.
 
-The trigger itself contains only event declarations and handler delegation.
+The trigger declares events, checks the object's
+[automation setting](automation-settings.md) once, and dispatches to the
+handler only when active. The handler can call a domain, a service, or both.
 
 ### Services
 
@@ -100,7 +107,7 @@ Prefer these dependencies:
 ```text
 Controller / invocable / REST -> Service
 Trigger -> Trigger Handler
-Trigger Handler -> Domain or Service
+Trigger Handler -> Domain, Service
 Service -> Domain, Selector, DTO
 Selector -> no business layer
 DTO -> no business layer

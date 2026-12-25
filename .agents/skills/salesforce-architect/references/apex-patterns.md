@@ -35,11 +35,10 @@ trigger OpportunityTrigger on Opportunity (before insert, before update) {
 }
 ```
 
-The handler creates or calls the relevant domain and delegates cross-object
-work to a service. Keep the trigger free of business logic. Here
-`AutomationSettings.isActive` is an illustrative lookup helper: implement or
-reuse one that reads `AutomationSetting__mdt`, treats a missing record as
-active, and avoids a query per input record.
+The trigger owns the check. The illustrative `AutomationSettings.isActive`
+helper matches `AutomationSetting__mdt.Object_API_Name__c` to the supplied
+object API name once per invocation and returns true when no record matches.
+The handler can call the domain and the service independently.
 
 ## LWC or Aura using Apex
 
@@ -107,7 +106,11 @@ public void validateBeforeSave() {
 }
 ```
 
-Selectors handle empty inputs and centralize queries:
+These Account examples enforce the caller's permissions. Choose the
+[database access mode](apex-quality-security.md) for each operation,
+including when a trigger calls the same service.
+
+The selector handles empty inputs and centralizes the query.
 
 ```apex
 public static List<Account> selectByIds(Set<Id> accountIds) {
@@ -118,18 +121,19 @@ public static List<Account> selectByIds(Set<Id> accountIds) {
         SELECT Id, Name, OwnerId
         FROM Account
         WHERE Id IN :accountIds
+        WITH USER_MODE
     ];
 }
 ```
 
-Services collect work and perform DML outside loops:
+The service performs DML outside loops.
 
 ```apex
 public static void updateAccounts(List<Account> records) {
     if (records == null || records.isEmpty()) {
         return;
     }
-    update records;
+    update as user records;
 }
 ```
 

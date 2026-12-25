@@ -70,7 +70,8 @@ Read [naming-conventions.md](naming-conventions.md) for identifiers, [security.m
 - Define expected freshness, refresh responsibility, acceptable runtime, and failure handling.
 - Show or explain the dashboard's last refresh time; do not describe cached values as live data.
 - Confirm subscription and scheduling support before promising automated delivery.
-- Recheck [current reports/dashboard limits](https://help.salesforce.com/s/articleView?id=rd_reports_dashboards_limits.htm&language=en_US&type=5) for the target release. In particular, dynamic dashboards do not support subscriptions, and dashboard subscription emails do not apply dashboard filters.
+- Check [dashboard subscription limits](https://help.salesforce.com/s/articleView?id=analytics.rd_reports_dashboards_limits.htm&language=en_US&type=5) for the target release. Dynamic dashboards do not support subscriptions, and subscription emails omit dashboard filters.
+- Check every source report before relying on a subscription for freshness. If any source uses a unique count or a field-to-field filter, the subscription does not refresh the dashboard. Verify the refresh timestamp on a scheduled run.
 - Measure source-report runtime when dashboard refresh is slow; optimize the source and remove unnecessary work.
 - Confirm existing subscriptions and dependencies before replacing or retiring reports.
 

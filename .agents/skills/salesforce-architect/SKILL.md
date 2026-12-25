@@ -21,9 +21,10 @@ owner and choosing the platform capabilities that fit the requirement.
   is unclear or sources conflict, use a confirmed GA alternative.
 - Keep business-rule ownership explicit across validation, Flow, Apex, and UI.
   An Apex service is one possible owner, not a requirement for every process.
-- Ensure the per-object `AutomationSetting__mdt` baseline exists for Salesforce
-  implementations; create it when absent and gate new record-triggered Apex,
-  Flow, and validation rules through it. Reuse an equivalent existing control.
+- When adding or changing record automation, use the existing per-object
+  control or establish `AutomationSetting__mdt` for the affected objects.
+  Check it only in Apex triggers, record-triggered Flows, and validation rules
+  in scope. Treat an org-wide rollout as a separate task.
 - Resolve naming from project guidance and representative metadata, with the
   defaults in this skill filling gaps. Recommend snake_case for new LWC bundle
   names; preserve existing public identities unless migration is requested.
@@ -77,7 +78,7 @@ Read only the references needed for the task; combine them for cross-feature wor
 | Creating or moving metadata source | [Project layout](references/project-layout.md) |
 | Designing objects, fields, relationships, or validation | [Data model](references/data-model.md) |
 | Choosing or implementing Flow and record automation | [Flow and automation](references/flows-automation.md) |
-| Establishing project configuration or changing record automation | [Automation settings](references/automation-settings.md) |
+| Setting up automation controls or changing triggers, record-triggered Flows, or validation rules | [Automation settings](references/automation-settings.md) |
 | Building LWC or maintaining Aura | [UI components](references/ui-components.md) |
 | Building native reports, report types, or dashboards | [Reports and dashboards](references/reports-dashboards.md) |
 | Handling permissions, user data, or execution context | [Security](references/security.md) |

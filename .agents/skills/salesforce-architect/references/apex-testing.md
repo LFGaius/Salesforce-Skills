@@ -92,10 +92,10 @@ to this skill's layered architecture.
 - Trigger tests prove that each event delegates correctly and that the
   end-to-end database event produces the expected outcome. Put detailed rule
   permutations in the corresponding domain or service test.
-- For record automation, test the
-  [per-object setting](automation-settings.md) in active, inactive, and
-  missing-record states where the test context permits. Assert the bypass
-  prevents the intended effects without suppressing unrelated work.
+- Test the [trigger switch](automation-settings.md) with active, inactive,
+  and missing lookup results where the test context permits. Only an inactive
+  match should skip dispatch. Verify that independent callers still work.
+  Test validation rules with the referenced record present in both states.
 - Async and callout tests use the appropriate test boundary and mocks, then
   assert the final observable outcome after `Test.stopTest()`.
 
